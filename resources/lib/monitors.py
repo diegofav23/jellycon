@@ -8,6 +8,7 @@ import time
 import xbmc
 
 from .functions import show_menu
+from .jellyfin import api
 from .kodi_utils import HomeWindow
 from .lazylogger import LazyLogger
 from .widgets import check_for_new_content
@@ -42,7 +43,13 @@ class ContextMonitor(threading.Thread):
                         xbmc.executebuiltin("Dialog.Close(contextmenu,true)")
                         params = {}
                         params["item_id"] = item_id
-                        show_menu(params)
+                        try:
+                            # The user may have been switched since the service started
+                            api.refresh_user()
+                            show_menu(params)
+                        except Exception as error:
+                            # Keep the monitor alive, otherwise the next menus are not replaced
+                            log.error("ContextMonitor: unable to show the menu : {0}".format(error))
 
                 container_id = xbmc.getInfoLabel("System.CurrentControlID")
                 item_id = xbmc.getInfoLabel(

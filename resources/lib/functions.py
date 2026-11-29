@@ -335,7 +335,8 @@ def show_menu(params):
     result = api.get(url)
     log.debug("Menu item info: {0}".format(result))
 
-    if result is None:
+    if not result or "Type" not in result:
+        log.error("showMenu(): no item info for {0}".format(item_id))
         return
 
     action_items = []

@@ -99,6 +99,22 @@ class API:
             log.error('Unable to authenticate to Jellyfin server')
             return {}
 
+    def refresh_user(self):
+        """
+        Reload the current user, it changes when another process switches user.
+        Returns False when the details of the current user are not saved yet.
+        """
+        user_details = load_user_details()
+        user_id = user_details.get('user_id')
+        if not user_id:
+            return False
+        if user_id != self.user_id or user_details.get('token') != self.token:
+            log.debug("API: current user changed to {0}".format(user_details.get('user_name')))
+            self.user_id = user_id
+            self.token = user_details.get('token')
+            self.create_headers(True)
+        return True
+
     def create_headers(self, force=False):
 
         # If the headers already exist with an auth token, return unless we're regenerating

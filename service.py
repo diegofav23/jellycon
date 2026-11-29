@@ -22,6 +22,7 @@ from resources.lib.tracking import set_timing_enabled
 from resources.lib.image_server import HttpImageServerThread
 from resources.lib.playnext import PlayNextService
 from resources.lib.intro_skipper import IntroSkipperService
+from resources.lib.jellyfin import api
 
 settings = xbmcaddon.Addon()
 
@@ -119,11 +120,17 @@ if enable_logging:
                                   icon=xbmcgui.NOTIFICATION_WARNING)
 
 prev_user = home_window.get_property("user_name")
+api_user = prev_user
 first_run = True
 home_window.set_property('exit', 'False')
 
 while home_window.get_property('exit') == 'False':
     try:
+        # The user is switched by a plugin call, the service must use the new user too.
+        # Retried until the new user details are saved
+        if api_user != home_window.get_property("user_name") and api.refresh_user():
+            api_user = home_window.get_property("user_name")
+
         if xbmc.Player().isPlaying():
             last_random_movie_update = time.time() - (random_movie_list_interval - 15)
             # if playing every 10 seconds updated the server with progress
